@@ -1,18 +1,15 @@
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
-from network import Network, layer_init
-from typing import List
+from py.network import Network, layer_init
+import os
 
 np.random.seed(42)
 
 
 def data_preprocess(df):
-    # 選擇預測特徵
-    features = ["Pclass", "Sex", "Age", "SibSp", "Parch", "Fare", "Embarked"]
 
     # 處理缺失值
-    # Age: 填中位數
     df["Age"] = df.groupby(["Pclass", "Sex"])["Age"].transform(
         lambda x: x.fillna(x.median())
     )
@@ -38,7 +35,10 @@ def data_preprocess(df):
 
 
 def task2():
-    df = pd.read_csv("titanic.csv")
+    base_dir = os.path.dirname(os.path.abspath(__file__))  # 取得 task1.py 所在資料夾
+    csv_path = os.path.join(base_dir, "..", "source", "titanic.csv")
+
+    df = pd.read_csv(csv_path)
 
     df, X, y = data_preprocess(df)
 
@@ -78,8 +78,10 @@ def task2():
     initial_lr = 0.1
     decay = 0.95
 
+    rounds = 80
+
     # train
-    for epoch in range(50):
+    for epoch in range(rounds):
         nn.learning_rate = initial_lr * (decay**epoch)
         correct = 0
 
@@ -94,6 +96,6 @@ def task2():
             nn.backward()
             nn.zero_grad()
 
-        # if epoch == 14:
-        accuracy = correct / len(X)
-        print("Accuracy:", accuracy)
+        if epoch == rounds - 1:
+            accuracy = correct / len(X)
+            print(f"Correct rate: {accuracy*100:.2f} %")

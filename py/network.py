@@ -11,6 +11,7 @@ class FromNode(TypedDict):
     index: int
     ratio: float
     grad: float
+    delta: float
 
 
 class Node(TypedDict):
@@ -96,7 +97,6 @@ class Network:
     def __init__(
         self,
         *,
-        # layers: List[Layer],
         loss: LossName,
     ):
         self.inputs: Tuple[float, ...] = tuple()
@@ -186,8 +186,8 @@ class Network:
         activation: ActivationName,
         nodes_num: int,
         inputs_num: int,
-        weights_hidden: np.ndarray,  # type: ignore
-        biases_hidden: np.ndarray,  # type: ignore
+        weights_hidden: np.ndarray,
+        biases_hidden: np.ndarray,
     ) -> None:
         layer_nodes: List[Node] = []
 
